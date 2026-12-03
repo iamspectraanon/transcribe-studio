@@ -35,4 +35,4 @@ Turns raw TurboScribe transcripts into clean, court-ready Word documents. It fix
 
 ## Licence
 
-Copyright (c) 2026 [YOUR NAME]. All rights reserved. This tool may not be copied, modified or redistributed without written permission. See the LICENSE file.
+Copyright (c) 2026 ɨǟʍֆքɛƈȶʀǟǟռօռ. All rights reserved. This tool may not be copied, modified or redistributed without written permission. See the LICENSE file.
