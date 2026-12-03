@@ -199,7 +199,7 @@ button:not(.gbtn){background:rgba(8,8,18,.88);border:2px solid var(--c,#00e5ff);
 <button class="b" id="apply" style="display:none" disabled>TICK AT LEAST ONE FIX TO UNLOCK</button>
 </div>
 <label>MY SAVED DOCUMENTS</label>
-<div class="how" id="mydocs">Saved documents: coming soon.</div>
+<div class="how" id="mydocs">Sign in with Google to see your saved documents here.</div>
 <button class="b" id="rf" type="button" style="display:none">REFRESH MY DOCUMENTS</button>
 <footer class="cp">© 2026 ɨǟʍֆքɛƈȶʀǟǟռօռ | All Rights Reserved</footer>
 </div>
@@ -738,9 +738,7 @@ async function afterIn(){
   catch(e){USER={name:'Google user',email:'',pic:''}}
   authUI();loadDocs();
 }
-const SIGNIN_ON=false; // set to true after Google Cloud setup is finished
-const soon=()=>alert('Coming soon! Saving to Google Drive is not available yet. For now, use DOWNLOAD .DOCX.');
-$('gin').onclick=async()=>{if(!SIGNIN_ON)return soon();try{await getTok(true);await afterIn()}catch(e){alert('Sign-in failed: '+e.message)}};
+$('gin').onclick=async()=>{try{await getTok(true);await afterIn()}catch(e){alert('Sign-in failed: '+e.message)}};
 $('gout').onclick=()=>{try{if(TOK&&window.google)google.accounts.oauth2.revoke(TOK,()=>{})}catch(e){}TOK='';USER=null;FID='';authUI();loadDocs()};
 async function dapi(path,opt){opt=opt||{};const t=await getTok(false);
   const r=await fetch('https://www.googleapis.com/'+path,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+t}});
@@ -759,11 +757,22 @@ async function upload(name,blob,mime){
   const body=new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+b+'\r\nContent-Type: '+mime+'\r\n\r\n',blob,'\r\n--'+b+'--']);
   return (await dapi('upload/drive/v3/files?uploadType=multipart&fields=id,name',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json();
 }
-$('sv').onclick=soon;
+$('sv').onclick=async()=>{
+  if(!DOC){alert('Generate a transcript first, then save it.');return}
+  try{
+    if(!USER){await getTok(true);await afterIn()}
+    const d=new Date(),pad=n=>String(n).padStart(2,'0');
+    const stamp=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes());
+    const base=(DOCNAME||'transcript.docx').replace(/\.docx$/i,'');
+    const r=await upload(base+'_'+stamp+'.docx',DOC,DOCX);
+    st('Saved to your Google Drive: '+r.name);
+    loadDocs();
+  }catch(e){alert('Could not save to Google Drive: '+e.message)}
+};
 $('rf').onclick=()=>loadDocs();
 async function loadDocs(){
   const box=$('mydocs');
-  if(!USER){box.textContent='Saved documents: coming soon.';$('rf').style.display='none';return}
+  if(!USER){box.textContent='Sign in with Google to see your saved documents here.';$('rf').style.display='none';return}
   $('rf').style.display='block';box.textContent='Loading...';
   try{
     const fid=await folder(),q=encodeURIComponent("'"+fid+"' in parents and trashed=false");
